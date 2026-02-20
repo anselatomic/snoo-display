@@ -52,7 +52,40 @@ function Badge({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function UserProfileCard({ profile }: { profile: UserProfile }) {
+function summarizeActivity(activity: UserActivity[]): {
+  comments: number;
+  posts: number;
+  topSubreddits: string[];
+} {
+  let comments = 0;
+  let posts = 0;
+  const subredditCounts = new Map<string, number>();
+
+  for (const item of activity) {
+    if (item.type === "comment") comments++;
+    else posts++;
+    subredditCounts.set(
+      item.subreddit,
+      (subredditCounts.get(item.subreddit) ?? 0) + 1
+    );
+  }
+
+  const topSubreddits = [...subredditCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([sub]) => sub);
+
+  return { comments, posts, topSubreddits };
+}
+
+export function UserProfileCard({
+  profile,
+  activity,
+}: {
+  profile: UserProfile;
+  activity?: UserActivity[];
+}) {
+  const summary = activity?.length ? summarizeActivity(activity) : null;
   return (
     <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 overflow-hidden">
       <div className="bg-zinc-50 dark:bg-zinc-900 p-6 flex flex-col items-center gap-3">
@@ -104,6 +137,35 @@ export function UserProfileCard({ profile }: { profile: UserProfile }) {
           </div>
         </div>
       </div>
+
+      {summary && (
+        <div className="border-t border-zinc-200 dark:border-zinc-800 px-6 py-4">
+          <h4 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-2">
+            Recent Activity
+          </h4>
+          <div className="flex items-center gap-3 text-sm">
+            <span className="text-blue-600 dark:text-blue-400">
+              {summary.comments} comment{summary.comments !== 1 ? "s" : ""}
+            </span>
+            <span className="text-zinc-300 dark:text-zinc-600">&middot;</span>
+            <span className="text-green-600 dark:text-green-400">
+              {summary.posts} post{summary.posts !== 1 ? "s" : ""}
+            </span>
+          </div>
+          {summary.topSubreddits.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {summary.topSubreddits.map((sub) => (
+                <span
+                  key={sub}
+                  className="text-xs rounded-full bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 text-zinc-600 dark:text-zinc-300"
+                >
+                  {sub}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
