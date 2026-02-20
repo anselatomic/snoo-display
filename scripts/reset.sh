@@ -44,8 +44,20 @@ if [ -n "$REMOTE_BRANCHES" ]; then
     gh api "repos/$REPO/git/refs/heads/$branch" -X DELETE 2>/dev/null || true
   done <<< "$REMOTE_BRANCHES"
 else
-  echo "No feature branches to delete."
+  echo "No remote feature branches to delete."
 fi
+
+# Delete local feature branches and worktrees
+echo ""
+echo "--- Cleaning local branches and worktrees ---"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_DIR="$(dirname "$SCRIPT_DIR")"
+git -C "$REPO_DIR" worktree prune 2>/dev/null || true
+for branch in $(git -C "$REPO_DIR" branch | grep feature/ | tr -d ' '); do
+  git -C "$REPO_DIR" branch -D "$branch" 2>/dev/null && echo "Deleted local branch: $branch"
+done
+# Clean up /tmp worktrees
+rm -rf /tmp/nversa-* 2>/dev/null && echo "Cleaned /tmp/nversa-* worktrees"
 
 # Reset all tasks: unclaim, clear PR, reset status
 echo ""
