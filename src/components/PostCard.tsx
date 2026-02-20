@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { RedditPost } from "@/types/reddit";
 
 function timeAgo(utcSeconds: number): string {
@@ -21,10 +22,8 @@ export default function PostCard({ post }: { post: RedditPost }) {
   return (
     <article className="flex gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
       {post.thumbnail && (
-        <a
-          href={`https://reddit.com${post.permalink}`}
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          href={`/r/${post.subreddit}/comments/${post.id}`}
           className="shrink-0"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -34,17 +33,15 @@ export default function PostCard({ post }: { post: RedditPost }) {
             className="h-16 w-16 rounded object-cover"
             loading="lazy"
           />
-        </a>
+        </Link>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <a
-          href={`https://reddit.com${post.permalink}`}
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          href={`/r/${post.subreddit}/comments/${post.id}`}
           className="text-sm font-medium leading-snug hover:underline"
         >
           {post.title}
-        </a>
+        </Link>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-zinc-500 dark:text-zinc-400">
           <span title={`${post.score} points`}>{formatScore(post.score)} pts</span>
           <span>{post.num_comments} comments</span>
