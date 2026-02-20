@@ -1,3 +1,5 @@
+import { UserLookup } from "@/components/UserLookup";
+
 export default function Home() {
   return (
     <div className="flex flex-col gap-6">
@@ -6,6 +8,7 @@ export default function Home() {
         Snoo Display lets you browse and visualize Reddit data. Connect your
         Reddit API credentials to get started.
       </p>
+      <UserLookup />
     </div>
   );
 }
