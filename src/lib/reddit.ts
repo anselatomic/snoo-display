@@ -55,6 +55,25 @@ export interface SubredditPostsResponse {
   after: string | null;
 }
 
+export interface RedditComment {
+  id: string;
+  author: string;
+  body: string;
+  bodyHtml: string;
+  score: number;
+  createdUtc: number;
+  depth: number;
+  replies: RedditComment[];
+}
+
+export interface PostDetailResponse {
+  post: RedditPost & {
+    selftext: string;
+    selftextHtml: string | null;
+  };
+  comments: RedditComment[];
+}
+
 function isValidThumbnail(thumbnail: string | undefined): thumbnail is string {
   if (!thumbnail) return false;
   return thumbnail.startsWith("http");
@@ -107,4 +126,64 @@ export async function fetchSubredditPosts(
     listing.length > 0 ? listing[listing.length - 1].name : null;
 
   return { posts, after: afterCursor };
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function mapComments(comments: any[], depth = 0): RedditComment[] {
+  const result: RedditComment[] = [];
+  for (const comment of comments) {
+    // Skip "MoreComments" objects
+    if (!comment.body) continue;
+
+    const replies =
+      comment.replies && Array.isArray(comment.replies)
+        ? mapComments(comment.replies, depth + 1)
+        : [];
+
+    result.push({
+      id: comment.id,
+      author: comment.author?.name ?? "[deleted]",
+      body: comment.body,
+      bodyHtml: comment.body_html ?? "",
+      score: comment.score ?? 0,
+      createdUtc: comment.created_utc,
+      depth,
+      replies,
+    });
+  }
+  return result;
+}
+
+export async function fetchPostWithComments(
+  postId: string
+): Promise<PostDetailResponse> {
+  const reddit = getRedditClient();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const submission = await (reddit.getSubmission(postId).fetch() as Promise<any>);
+
+  const post = {
+    id: submission.id,
+    name: submission.name,
+    title: submission.title,
+    score: submission.score,
+    author: submission.author.name,
+    numComments: submission.num_comments,
+    thumbnail: isValidThumbnail(submission.thumbnail)
+      ? submission.thumbnail
+      : null,
+    permalink: submission.permalink,
+    url: submission.url,
+    createdUtc: submission.created_utc,
+    isSelf: submission.is_self,
+    domain: submission.domain,
+    subreddit: submission.subreddit_name_prefixed,
+    selftext: submission.selftext,
+    selftextHtml: submission.selftext_html ?? null,
+  };
+
+  const comments = mapComments(
+    Array.isArray(submission.comments) ? submission.comments : []
+  );
+
+  return { post, comments };
 }

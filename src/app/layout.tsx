@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Link from "next/link";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -30,9 +31,9 @@ export default function RootLayout({
         <div className="min-h-screen flex flex-col">
           <header className="border-b border-zinc-200 dark:border-zinc-800">
             <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
-              <h1 className="text-lg font-semibold tracking-tight">
+              <Link href="/" className="text-lg font-semibold tracking-tight hover:opacity-80 transition-opacity">
                 Snoo Display
-              </h1>
+              </Link>
             </div>
           </header>
           <main className="flex-1 max-w-5xl mx-auto px-4 py-6 w-full">

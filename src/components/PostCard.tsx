@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { RedditPost } from "@/lib/reddit";
 
 function timeAgo(utcSeconds: number): string {
@@ -52,14 +53,12 @@ export default function PostCard({ post }: { post: RedditPost }) {
 
       {/* Content */}
       <div className="flex-1 min-w-0">
-        <a
-          href={`https://reddit.com${post.permalink}`}
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          href={`/post/${post.id}`}
           className="text-sm font-medium leading-snug hover:underline line-clamp-2"
         >
           {post.title}
-        </a>
+        </Link>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-xs text-zinc-500 dark:text-zinc-400">
           <span>{post.subreddit}</span>
           <span>·</span>
@@ -67,14 +66,9 @@ export default function PostCard({ post }: { post: RedditPost }) {
           <span>·</span>
           <span>{timeAgo(post.createdUtc)}</span>
           <span>·</span>
-          <a
-            href={`https://reddit.com${post.permalink}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:underline"
-          >
+          <Link href={`/post/${post.id}`} className="hover:underline">
             {post.numComments} comments
-          </a>
+          </Link>
           {!post.isSelf && (
             <>
               <span>·</span>
