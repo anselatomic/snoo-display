@@ -1,11 +1,15 @@
+import SubredditFeed from "@/components/SubredditFeed";
+
 export default function Home() {
   return (
     <div className="flex flex-col gap-6">
-      <h2 className="text-2xl font-semibold tracking-tight">Welcome</h2>
-      <p className="text-zinc-600 dark:text-zinc-400">
-        Snoo Display lets you browse and visualize Reddit data. Connect your
-        Reddit API credentials to get started.
-      </p>
+      <div>
+        <h2 className="text-2xl font-semibold tracking-tight">Feed</h2>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+          Browse posts from any subreddit.
+        </p>
+      </div>
+      <SubredditFeed />
     </div>
   );
 }
